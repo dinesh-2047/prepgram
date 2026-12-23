@@ -63,7 +63,7 @@ export default function HeroCanvas() {
       const dotActive =
         theme === "light"
           ? "rgba(45, 75, 255, 0.85)"
-          : "rgba(200, 255, 0, 0.92)";
+          : "rgba(245, 165, 36, 0.95)";
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {

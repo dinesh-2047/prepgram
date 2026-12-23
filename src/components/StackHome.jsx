@@ -352,7 +352,7 @@ export default function StackHome({ stackCounts }) {
                                   </span>
                                 </span>
                                 {typeof tProg.bestScore === "number" ? (
-                                  <span className="font-bold text-emerald-400">
+                                  <span className="font-bold text-[var(--accent)]">
                                     {tProg.bestScore}%
                                   </span>
                                 ) : unlocked ? (

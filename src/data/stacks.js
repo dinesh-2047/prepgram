@@ -13,8 +13,8 @@ export const STACKS = [
     name: "HTML5 & CSS3",
     shortName: "HTML & CSS",
     tagline: "Semantics, Grid & Cascade",
-    accentHex: "#C8FF00",
-    ringColor: "#C8FF00",
+    accentHex: "#F5A524",
+    ringColor: "#F5A524",
   },
   {
     id: "javascript",
@@ -23,8 +23,8 @@ export const STACKS = [
     name: "JavaScript (ES6+)",
     shortName: "JavaScript",
     tagline: "Closures, Event Loop & V8",
-    accentHex: "#F59E0B",
-    ringColor: "#F59E0B",
+    accentHex: "#FBBF24",
+    ringColor: "#FBBF24",
   },
   {
     id: "reactjs",
@@ -33,8 +33,8 @@ export const STACKS = [
     name: "React.js",
     shortName: "React.js",
     tagline: "Hooks, Fiber & Concurrent UI",
-    accentHex: "#4F6BFF",
-    ringColor: "#4F6BFF",
+    accentHex: "#E5C07B",
+    ringColor: "#E5C07B",
   },
   {
     id: "nodejs",
@@ -43,8 +43,8 @@ export const STACKS = [
     name: "Node.js",
     shortName: "Node.js",
     tagline: "libuv, Streams & Workers",
-    accentHex: "#22C55E",
-    ringColor: "#22C55E",
+    accentHex: "#D97706",
+    ringColor: "#D97706",
   },
   {
     id: "mern",
@@ -53,8 +53,8 @@ export const STACKS = [
     name: "MERN Stack",
     shortName: "MERN Stack",
     tagline: "Mongo, Express, React & Node",
-    accentHex: "#C8FF00",
-    ringColor: "#C8FF00",
+    accentHex: "#F5A524",
+    ringColor: "#F5A524",
   },
   {
     id: "frontend",
@@ -63,8 +63,8 @@ export const STACKS = [
     name: "Frontend Engineering",
     shortName: "Frontend Systems",
     tagline: "Rendering, CWV & Security",
-    accentHex: "#FB7185",
-    ringColor: "#FB7185",
+    accentHex: "#F59E0B",
+    ringColor: "#F59E0B",
   },
   {
     id: "backend",
@@ -73,8 +73,8 @@ export const STACKS = [
     name: "Backend Engineering",
     shortName: "Backend Systems",
     tagline: "APIs, Indexing & Queues",
-    accentHex: "#4F6BFF",
-    ringColor: "#4F6BFF",
+    accentHex: "#B45309",
+    ringColor: "#B45309",
   },
 ];
 

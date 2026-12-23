@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  /* Default: Midnight Carbon + Warm Bone + Electric Volt */
+  /* Default: Matte Obsidian + Warm Bone + Burnished Gold */
   --bg-primary: #0b0c0f;
   --bg-secondary: #13151a;
   --bg-card: #16181f;
-  --border-subtle: #262934;
+  --border-subtle: #272932;
   --text-primary: #f5f4f0;
-  --text-secondary: #8e92a0;
-  --accent: #c8ff00;
+  --text-secondary: #9295a0;
+  --accent: #f5a524;
   --accent-ink: #0b0c0f;
-  --accent-secondary: #4f6bff;
-  --accent-soft: rgba(200, 255, 0, 0.12);
+  --accent-secondary: #e5d5b5;
+  --accent-soft: rgba(245, 165, 36, 0.14);
 }
 
 html.light {
-  /* Swiss Alabaster + Obsidian Ink + Electric Cobalt & Volt */
+  /* Swiss Alabaster + Obsidian Ink + Electric Cobalt */
   --bg-primary: #f6f5f0;
   --bg-secondary: #eceae2;
   --bg-card: #ffffff;
@@ -24,7 +24,7 @@ html.light {
   --text-secondary: #5a5e6b;
   --accent: #2d4bff;
   --accent-ink: #ffffff;
-  --accent-secondary: #16a34a;
+  --accent-secondary: #1d4ed8;
   --accent-soft: rgba(45, 75, 255, 0.1);
 }
 

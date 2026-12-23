@@ -59,7 +59,7 @@ export default function CodeBlock({
     >
       <div className="flex items-center justify-between border-b border-[#1e212b] bg-[#12141b] px-3.5 py-2">
         <div className="flex items-center gap-2">
-          <Terminal className="h-3.5 w-3.5 text-[#C8FF00]" />
+          <Terminal className="h-3.5 w-3.5 text-[#F5A524]" />
           <span className="font-mono text-[11px] font-bold tracking-wider text-zinc-300">
             {label}
           </span>
@@ -69,7 +69,7 @@ export default function CodeBlock({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#2a2d3a] bg-[#191b24] px-2.5 py-1 font-mono text-[11px] font-semibold text-zinc-300 transition hover:border-[#C8FF00] hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#2a2d3a] bg-[#191b24] px-2.5 py-1 font-mono text-[11px] font-semibold text-zinc-300 transition hover:border-[#F5A524] hover:text-white cursor-pointer"
             aria-label="Copy code snippet"
           >
             {copied ? (

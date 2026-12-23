@@ -58,7 +58,7 @@ export default function Navbar({ quizLocked = false }) {
 
         <div className="flex items-center gap-2 sm:gap-2.5">
           <div className="hidden items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--text-secondary)] md:inline-flex">
-            <WifiOff className="h-3 w-3 text-emerald-400" />
+            <WifiOff className="h-3 w-3 text-[var(--accent)]" />
             <span>LOCAL</span>
           </div>
 

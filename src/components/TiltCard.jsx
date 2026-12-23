@@ -13,7 +13,7 @@ export default function TiltCard({
   children,
   className = "",
   maxTilt = 5,
-  accentHex = "#C8FF00",
+  accentHex = "#F5A524",
 }) {
   const cardRef = useRef(null);
   const mouseX = useMotionValue(0.5);
