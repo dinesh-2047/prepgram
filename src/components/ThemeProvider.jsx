@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
-import { loadProgressState, setStoredTheme } from "@/lib/storage";
+import { createContext, useContext, useEffect } from "react";
+import { setStoredTheme, usePrepProgress } from "@/lib/storage";
 
 const ThemeContext = createContext({
   theme: "dark",
@@ -13,33 +13,21 @@ export function useTheme() {
 }
 
 export default function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState("dark");
+  const { state } = usePrepProgress();
+  const theme = state?.theme === "light" ? "light" : "dark";
 
   useEffect(() => {
-    const saved = loadProgressState()?.theme || "dark";
-    setTheme(saved);
     const root = document.documentElement;
-    if (saved === "light") {
-      root.classList.remove("dark");
+    if (theme === "light") {
       root.classList.add("light");
     } else {
       root.classList.remove("light");
-      root.classList.add("dark");
     }
-  }, []);
+  }, [theme]);
 
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
     setStoredTheme(next);
-    const root = document.documentElement;
-    if (next === "light") {
-      root.classList.remove("dark");
-      root.classList.add("light");
-    } else {
-      root.classList.remove("light");
-      root.classList.add("dark");
-    }
   };
 
   return (
@@ -48,4 +36,3 @@ export default function ThemeProvider({ children }) {
     </ThemeContext.Provider>
   );
 }
-

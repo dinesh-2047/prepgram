@@ -1331,5 +1331,127 @@ export const oldFn = util.deprecate(
 );`,
     language: "javascript",
     keyTakeaway: "`util.deprecate()` emits a single standardized `DeprecationWarning` with an optional code and flag support."
+  },
+  {
+    id: "nodejs-medium-106",
+    number: 106,
+    topic: "Runtime & Architecture",
+    question: "How does Node.js differ from traditional multi-threaded servers like Apache HTTP Server?",
+    answer: "Traditional thread-per-request servers (like Apache's prefork/worker models) spawn or dedicate an OS thread per incoming connection, consuming megabytes of stack memory and context-switching overhead under high concurrency. Node.js handles thousands of concurrent I/O connections on a single event loop thread using non-blocking callbacks/Promises.",
+    language: "javascript",
+    keyTakeaway: "Node.js avoids per-connection OS thread memory overhead by multiplexing I/O on an event loop."
+  },
+  {
+    id: "nodejs-medium-107",
+    number: 107,
+    topic: "Express & HTTP",
+    question: "How do `res.send()` and `res.json()` differ in Express.js?",
+    answer: "`res.send()` accepts strings, Buffers, objects, or arrays and sets `Content-Type` automatically (`text/html` for strings, `application/json` for objects). `res.json()` explicitly serializes any JS value (even `null`, booleans, or primitives) with `JSON.stringify` and forces `Content-Type: application/json`.",
+    code: `app.get("/text", (_req, res) => res.send("Hello"));
+app.get("/json", (_req, res) => res.json({ ok: true }));`,
+    language: "javascript",
+    keyTakeaway: "Use `res.json()` for REST APIs so primitives and `null` serialize strictly as `application/json`."
+  },
+  {
+    id: "nodejs-medium-108",
+    number: 108,
+    topic: "Express & HTTP",
+    question: "How do `express.static()`, `app.all()`, and template engines (EJS/Handlebars) work in Express?",
+    answer: "`app.use(express.static('public'))` serves static assets directly from disk. `app.all('/secret', fn)` matches every HTTP method (`GET`, `POST`, `PUT`, etc.) for a path—often used for route-level auth middleware. `app.set('view engine', 'ejs')` renders server-side HTML templates with layouts and partials via `res.render()`.",
+    code: `app.use(express.static("public"));
+app.set("view engine", "ejs");
+app.all("/admin/*", requireAdmin);`,
+    language: "javascript",
+    keyTakeaway: "Use `express.static` for public files, `app.all` for all-method path guards, and `view engine` for server templates."
+  },
+  {
+    id: "nodejs-medium-109",
+    number: 109,
+    topic: "Database Integration",
+    question: "How do you connect Node.js to MySQL safely using parameterized queries?",
+    answer: "Use `mysql2/promise` with a connection pool (`mysql.createPool`) rather than a single global connection, and pass user inputs as `?` placeholders so the driver escapes parameters and blocks SQL injection.",
+    code: `import mysql from "mysql2/promise";
+
+const pool = mysql.createPool({ host: "localhost", user: "root", database: "app" });
+const [rows] = await pool.execute("SELECT id, email FROM users WHERE id = ?", [userId]);`,
+    language: "javascript",
+    keyTakeaway: "Always use a MySQL connection pool and `?` parameterized placeholders—never string-concatenate user input."
+  },
+  {
+    id: "nodejs-medium-110",
+    number: 110,
+    topic: "Auth & Middleware",
+    question: "How does Passport.js implement authentication strategies in Express?",
+    answer: "Passport.js decouples authentication mechanisms into pluggable strategies (`passport-local`, `passport-jwt`, `passport-google-oauth20`). A strategy verifies credentials and invokes `done(null, user)` on success or `done(null, false)` on failure, attaching the verified user to `req.user`.",
+    code: `passport.use(new LocalStrategy(async (username, password, done) => {
+  const user = await User.findOne({ username });
+  if (!user || !(await verifyPassword(password, user.hash))) {
+    return done(null, false);
+  }
+  return done(null, user);
+}));`,
+    language: "javascript",
+    keyTakeaway: "Passport strategies normalize local, OAuth, and JWT verification behind a unified `done(err, user)` callback."
+  },
+  {
+    id: "nodejs-medium-111",
+    number: 111,
+    topic: "Testing & Mocking",
+    question: "How do you write unit tests and mock dependencies in Node.js using Mocha, Chai, Jest, or Sinon?",
+    answer: "Test runners like Mocha, Jest, Vitest, or Node's built-in `node:test` organize assertions (`expect`/`assert`), while mocking tools like **Sinon** (`sinon.spy`, `sinon.stub`) or `vi.mock()` replace external DB/API calls so unit tests run fast and deterministically in isolation.",
+    code: `import sinon from "sinon";
+const stub = sinon.stub(emailService, "send").resolves(true);
+await registerUser({ email: "a@b.com" });
+sinon.assert.calledOnce(stub);
+stub.restore();`,
+    language: "javascript",
+    keyTakeaway: "Stub external network/DB calls with Sinon or test-runner mocks so unit tests stay fast and isolated."
+  },
+  {
+    id: "nodejs-medium-112",
+    number: 112,
+    topic: "Deployment & Ops",
+    question: "What is PM2, and how does it manage Node.js applications in production?",
+    answer: "PM2 is a production process manager for Node.js that keeps apps alive across crashes, enables multi-core cluster mode (`pm2 start app.js -i max`), supports zero-downtime `reload`, rotates logs, and exposes CPU/memory monitoring.",
+    code: `npm install -g pm2
+pm2 start server.js -i max --name api
+pm2 reload api`,
+    language: "bash",
+    keyTakeaway: "PM2 automates process restarts, multi-core clustering (`-i max`), and zero-downtime reloads."
+  },
+  {
+    id: "nodejs-medium-113",
+    number: 113,
+    topic: "Performance & Profiling",
+    question: "How do tools like Clinic.js help diagnose Node.js bottlenecks?",
+    answer: "Clinic.js (`clinic doctor`, `clinic flame`, `clinic bubbleprof`) runs your Node.js app under load and visualizes event-loop delay, GC pauses, active handles, and CPU flamegraphs—pinpointing whether slowdowns come from blocking JS, memory pressure, or async I/O stalls.",
+    code: `npx clinic doctor -- node server.js`,
+    language: "bash",
+    keyTakeaway: "Use `clinic doctor` and `clinic flame` to separate event-loop CPU blocking from async I/O bottlenecks."
+  },
+  {
+    id: "nodejs-medium-114",
+    number: 114,
+    topic: "Architecture",
+    question: "What is a clean layered folder structure for a scalable Node.js + Express backend?",
+    answer: "Separate HTTP transport from business logic and data access: `routes/` maps URLs to middleware, `controllers/` parses `req` and sends `res`, `services/` contains pure business rules, `models/` defines DB schemas/queries, and `middlewares/` handles auth, validation, and errors.",
+    code: `src/
+  routes/       # Express route definitions
+  controllers/  # Request parsing & HTTP responses
+  services/     # Business logic (framework-agnostic)
+  models/       # DB schemas & queries
+  middlewares/  # Auth, validation, error handler`,
+    language: "bash",
+    keyTakeaway: "Keep business logic in framework-agnostic `services/` so it stays testable and decoupled from Express `req`/`res`."
+  },
+  {
+    id: "nodejs-medium-115",
+    number: 115,
+    topic: "Config & Security",
+    question: "How do `dotenv` and Node's native `--env-file` flag load environment variables?",
+    answer: "Historically Node projects called `require('dotenv').config()` to parse `.env` files into `process.env`. Since Node.js 20.6+, you can pass `node --env-file=.env server.js` natively without external dependencies—while still keeping `.env` out of Git and injecting real secrets via the host platform in production.",
+    code: `node --env-file=.env src/server.js`,
+    language: "bash",
+    keyTakeaway: "Node 20.6+ loads `.env` natively via `--env-file=.env`; never commit `.env` secrets to version control."
   }
 ];

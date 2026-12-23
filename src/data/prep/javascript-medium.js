@@ -1481,5 +1481,109 @@ store.addEventListener("change", e => console.log(e.detail));
 store.setState({ count: 1 });`,
     language: "javascript",
     keyTakeaway: "Extending native `EventTarget` gives any class standard event handling and `AbortSignal` support across browsers and Node."
+  },
+  {
+    id: "javascript-medium-106",
+    number: 106,
+    topic: "Binary Data",
+    question: "What are Typed Arrays (`ArrayBuffer` and `Int32Array`) in JavaScript, and when are they used?",
+    answer: "Typed Arrays provide fast, fixed-type views over raw binary memory (`ArrayBuffer`). Unlike regular JS arrays (which can hold mixed dynamic types), views like `Uint8Array`, `Int32Array`, or `Float64Array` store contiguous raw numbers—essential for WebGL, Canvas pixel manipulation, audio/video processing, WebSockets, and File APIs.",
+    code: `const buffer = new ArrayBuffer(16); // 16 raw bytes
+const view = new Int32Array(buffer); // 4 signed 32-bit integers
+view[0] = 42;
+view[1] = 99;
+console.log(view.length); // 4`,
+    language: "javascript",
+    keyTakeaway: "Use `ArrayBuffer` + Typed Array views (`Uint8Array`, `Int32Array`) for high-performance binary and numeric data."
+  },
+  {
+    id: "javascript-medium-107",
+    number: 107,
+    topic: "DOM Events, Debounce & Throttle",
+    question: "How do you create and dispatch custom DOM events with payload data in JavaScript?",
+    answer: "Use the `new CustomEvent(name, { detail, bubbles })` constructor to attach arbitrary payload data on `event.detail`, then trigger it on a DOM node with `element.dispatchEvent(event)`. Listeners read the payload from `e.detail`.",
+    code: `const btn = document.querySelector("#saveBtn");
+btn.addEventListener("item:saved", (e) => {
+  console.log("Saved ID:", e.detail.id);
+});
+
+btn.dispatchEvent(new CustomEvent("item:saved", {
+  bubbles: true,
+  detail: { id: 101 }
+}));`,
+    language: "javascript",
+    keyTakeaway: "`CustomEvent` carries structured payloads in `.detail` and integrates cleanly with standard DOM bubbling."
+  },
+  {
+    id: "javascript-medium-108",
+    number: 108,
+    topic: "DOM & UI Patterns",
+    question: "How do you implement client-side pagination and wrap-around carousel indexing cleanly in JavaScript?",
+    answer: "For client-side pagination, compute `start = (page - 1) * pageSize` and slice `items.slice(start, start + pageSize)`. For carousel slide navigation, use modulo arithmetic `(index + delta + total) % total` so moving backward from `0` wraps smoothly to the last slide.",
+    code: `const paginate = (items, page = 1, pageSize = 10) =>
+  items.slice((page - 1) * pageSize, page * pageSize);
+
+const nextSlide = (curr, delta, total) =>
+  (curr + delta + total) % total;`,
+    language: "javascript",
+    keyTakeaway: "Combine `Array.prototype.slice` for pagination pages with `(curr + delta + total) % total` for wrap-around carousels."
+  },
+  {
+    id: "javascript-medium-109",
+    number: 109,
+    topic: "DOM & UI Patterns",
+    question: "How does the native HTML5 Drag and Drop API work in JavaScript?",
+    answer: "Set `draggable=\"true\"` on the source element and handle `dragstart` to store payload via `e.dataTransfer.setData('text/plain', id)`. On the drop target, you MUST call `e.preventDefault()` inside `dragover` to allow dropping, then read `e.dataTransfer.getData('text/plain')` in the `drop` handler.",
+    code: `source.addEventListener("dragstart", (e) => {
+  e.dataTransfer.setData("text/plain", source.id);
+});
+target.addEventListener("dragover", (e) => e.preventDefault());
+target.addEventListener("drop", (e) => {
+  e.preventDefault();
+  const id = e.dataTransfer.getData("text/plain");
+  target.appendChild(document.getElementById(id));
+});`,
+    language: "javascript",
+    keyTakeaway: "Remember to call `e.preventDefault()` in `dragover`, otherwise the `drop` event will never fire."
+  },
+  {
+    id: "javascript-medium-110",
+    number: 110,
+    topic: "Web APIs",
+    question: "How do you implement internationalization (`i18n`) and locale formatting in JavaScript?",
+    answer: "Use the built-in `Intl` namespace (`Intl.DateTimeFormat`, `Intl.NumberFormat`, `Intl.RelativeTimeFormat`, `Intl.PluralRules`) for zero-dependency locale-aware dates, currencies, numbers, and pluralization, paired with libraries like `i18next` or `FormatJS` for translation dictionaries.",
+    code: `const price = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR"
+}).format(2499.5); // "₹2,499.50"`,
+    language: "javascript",
+    keyTakeaway: "Leverage the native `Intl` API for currencies, dates, and plural rules before adding heavy formatting libraries."
+  },
+  {
+    id: "javascript-medium-111",
+    number: 111,
+    topic: "Architecture & Resilience",
+    question: "What is the difference between Progressive Enhancement and Graceful Degradation?",
+    answer: "**Progressive Enhancement** starts with a baseline experience that works everywhere (semantic HTML, forms, links) and layers JavaScript/CSS enhancements on top if supported. **Graceful Degradation** builds for full modern capabilities first and adds fallbacks (`try/catch`, feature detection) so older browsers don't break.",
+    code: `// Feature detection (Progressive Enhancement)
+if ("IntersectionObserver" in window) {
+  observeLazyImages();
+} else {
+  loadAllImagesImmediately();
+}`,
+    language: "javascript",
+    keyTakeaway: "Progressive enhancement builds up from a resilient baseline; graceful degradation adds fallbacks from a rich baseline."
+  },
+  {
+    id: "javascript-medium-112",
+    number: 112,
+    topic: "Networking",
+    question: "How does modern `fetch()` compare to legacy `XMLHttpRequest` (XHR)?",
+    answer: "`fetch()` uses Promises (`async/await`), streams (`ReadableStream`), and clean `Request`/`Response` objects, whereas `XHR` relies on event callbacks (`onload`, `onerror`) and supports legacy synchronous blocking mode (`open(..., false)`). Note that `fetch()` only rejects on network failures—not HTTP 404/500—so always check `response.ok`.",
+    code: `const res = await fetch("/api/items");
+if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+const data = await res.json();`,
+    language: "javascript",
+    keyTakeaway: "`fetch()` is Promise-based and non-blocking, but requires explicit `if (!res.ok)` checks for HTTP error statuses."
   }
 ];

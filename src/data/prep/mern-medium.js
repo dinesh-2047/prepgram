@@ -1423,6 +1423,272 @@ if (!note) return res.status(404).json({ error: "Note not found" });`,
     answer:
       "Standardizing API responses—such as `{ data, meta: { nextCursor, total } }` for collections and `{ error: { code, message, details } }` for failures—lets your React `fetch`/Axios client write one shared error parser and response interceptor instead of custom-handling inconsistent shapes per endpoint.",
     keyTakeaway: "Consistent success and error JSON envelopes simplify client-side error handling, pagination, and TypeScript/Zod typing."
+  },
+  {
+    id: "mern-medium-106",
+    number: 106,
+    topic: "Coding Challenges",
+    question: "Coding Challenge: Implement a clean LRU Cache with O(1) `get` and `put` in JavaScript.",
+    answer: "JavaScript's built-in `Map` preserves insertion order! Deleting an existing key and re-inserting it moves it to the most-recently-used end in O(1) time. When capacity is exceeded, evict the oldest key via `this.cache.keys().next().value`.",
+    code: `class LRUCache {
+  constructor(capacity) {
+    this.capacity = capacity;
+    this.cache = new Map();
+  }
+  get(key) {
+    if (!this.cache.has(key)) return -1;
+    const val = this.cache.get(key);
+    this.cache.delete(key);
+    this.cache.set(key, val);
+    return val;
+  }
+  put(key, val) {
+    if (this.cache.has(key)) this.cache.delete(key);
+    else if (this.cache.size >= this.capacity) {
+      this.cache.delete(this.cache.keys().next().value);
+    }
+    this.cache.set(key, val);
+  }
+}`,
+    language: "javascript",
+    keyTakeaway: "`Map` insertion-order semantics give a clean O(1) LRU cache without manually coding a doubly linked list."
+  },
+  {
+    id: "mern-medium-107",
+    number: 107,
+    topic: "Coding Challenges",
+    question: "Coding Challenge: Find the maximum sum of a contiguous subarray (Kadane's Algorithm).",
+    answer: "Track `currentSum` (best subarray ending at index `i`: either extend `currentSum + nums[i]` or restart at `nums[i]`) and `maxSum` seen overall. Runs in O(n) time and O(1) space.",
+    code: `function maxSubarraySum(nums) {
+  let maxSum = nums[0];
+  let currentSum = nums[0];
+  for (let i = 1; i < nums.length; i++) {
+    currentSum = Math.max(nums[i], currentSum + nums[i]);
+    maxSum = Math.max(maxSum, currentSum);
+  }
+  return maxSum;
+}`,
+    language: "javascript",
+    keyTakeaway: "Kadane's algorithm decides at each element whether to extend the running subarray or start fresh in O(n) time."
+  },
+  {
+    id: "mern-medium-108",
+    number: 108,
+    topic: "Coding Challenges",
+    question: "Coding Challenge: Merge two sorted arrays into one sorted array in O(n + m) time.",
+    answer: "Use a two-pointer scan (`i` for `arr1`, `j` for `arr2`), pushing the smaller current element at each step, then append any remaining tail elements.",
+    code: `function mergeSortedArrays(arr1, arr2) {
+  const result = [];
+  let i = 0, j = 0;
+  while (i < arr1.length && j < arr2.length) {
+    result.push(arr1[i] < arr2[j] ? arr1[i++] : arr2[j++]);
+  }
+  return result.concat(arr1.slice(i), arr2.slice(j));
+}`,
+    language: "javascript",
+    keyTakeaway: "Two-pointer merging avoids an O((n+m) log(n+m)) re-sort."
+  },
+  {
+    id: "mern-medium-109",
+    number: 109,
+    topic: "Coding Challenges",
+    question: "Coding Challenge: Flatten a deeply nested object into dot-notated keys.",
+    answer: "Recursively walk object keys: if `obj[key]` is a plain non-null object (and not an Array if treating arrays as leaves), recurse with `parentKey + key + '.'`; otherwise assign `result[parentKey + key] = obj[key]`.",
+    code: `function flattenObject(obj, prefix = "", out = {}) {
+  for (const [k, v] of Object.entries(obj)) {
+    const key = prefix ? \`\${prefix}.\${k}\` : k;
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      flattenObject(v, key, out);
+    } else {
+      out[key] = v;
+    }
+  }
+  return out;
+}`,
+    language: "javascript",
+    keyTakeaway: "Guard `v !== null` and `!Array.isArray(v)` when recursively flattening nested JSON objects."
+  },
+  {
+    id: "mern-medium-110",
+    number: 110,
+    topic: "Coding Challenges",
+    question: "Coding Challenge: Check if a string is a palindrome or if two strings are anagrams (ignoring punctuation/case).",
+    answer: "Normalize strings with `.toLowerCase().replace(/[^a-z0-9]/g, '')`. For palindromes, compare characters with two inward pointers (`left` & `right`) in O(1) space; for anagrams, count character frequencies in a hash map in O(n) time (faster than sorting).",
+    code: `function isPalindrome(str) {
+  const s = str.toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (let l = 0, r = s.length - 1; l < r; l++, r--) {
+    if (s[l] !== s[r]) return false;
+  }
+  return true;
+}`,
+    language: "javascript",
+    keyTakeaway: "Two pointers check palindromes in O(1) space; frequency maps check anagrams in O(n) time."
+  },
+  {
+    id: "mern-medium-111",
+    number: 111,
+    topic: "Coding Challenges",
+    question: "Coding Challenge: Find the unique intersection of two arrays and compute the Nth Fibonacci number iteratively.",
+    answer: "Put `arr1` in a `Set` and filter `arr2` into a `Set` for O(n + m) intersection. For Fibonacci, track the last two values iteratively in O(n) time and O(1) space instead of exponential O(2^n) naive recursion.",
+    code: `const intersection = (a, b) => {
+  const setA = new Set(a);
+  return [...new Set(b.filter((x) => setA.has(x)))];
+};
+
+function fib(n) {
+  if (n <= 1) return n;
+  let prev = 0, curr = 1;
+  for (let i = 2; i <= n; i++) [prev, curr] = [curr, prev + curr];
+  return curr;
+}`,
+    language: "javascript",
+    keyTakeaway: "Use `Set` for O(1) membership lookups and iterative state variables to compute Fibonacci in O(n) time."
+  },
+  {
+    id: "mern-medium-112",
+    number: 112,
+    topic: "Coding Challenges",
+    question: "Coding Challenge: Reverse a string (handling Unicode cleanly) and compute factorial.",
+    answer: "Using `[...str].reverse().join('')` handles multi-byte Unicode surrogate pairs (like emojis) safely compared to `str.split('')`. Factorial can be written iteratively to avoid call-stack overflow on large inputs.",
+    code: `const reverseUnicode = (str) => [...str].reverse().join("");
+
+function factorial(n) {
+  let res = 1;
+  for (let i = 2; i <= n; i++) res *= i;
+  return res;
+}`,
+    language: "javascript",
+    keyTakeaway: "Prefer `[...str]` over `str.split('')` so Unicode surrogate pairs are not split apart."
+  },
+  {
+    id: "mern-medium-113",
+    number: 113,
+    topic: "Mongoose & MongoDB Modeling",
+    question: "What is BSON in MongoDB, and why does MongoDB use it instead of plain JSON?",
+    answer: "BSON (Binary JSON) is MongoDB's binary-encoded serialization format. Unlike text JSON, BSON encodes length prefixes for fast field scanning/traversal without parsing the entire document and supports rich native types such as `ObjectId`, `Date`, `Decimal128`, `Int64`, and raw `BinData`.",
+    language: "json",
+    keyTakeaway: "BSON enables fast binary traversal and native types (`ObjectId`, `Date`, `Decimal128`) beyond standard JSON."
+  },
+  {
+    id: "mern-medium-114",
+    number: 114,
+    topic: "Mongoose & MongoDB Modeling",
+    question: "What is GridFS in MongoDB, and when should you use it vs object storage (S3)?",
+    answer: "MongoDB caps single BSON documents at 16 MB. **GridFS** (`GridFSBucket`) splits files larger than 16 MB into 255 KB chunks stored across `fs.chunks` and `fs.files` collections so you can stream chunks or seek ranges. In production web apps, S3/R2 + CDN is usually cheaper and faster for user media, while GridFS fits self-contained deployments needing transactional/DB-backed binary files.",
+    code: `const bucket = new GridFSBucket(db, { bucketName: "uploads" });
+fs.createReadStream("video.mp4").pipe(bucket.openUploadStream("video.mp4"));`,
+    language: "javascript",
+    keyTakeaway: "GridFS chunks files exceeding the 16 MB BSON limit into `fs.files` + `fs.chunks` for streaming inside MongoDB."
+  },
+  {
+    id: "mern-medium-115",
+    number: 115,
+    topic: "MongoDB Queries & Indexing",
+    question: "How do geospatial queries (`2dsphere`, `$geoNear`, `$geoWithin`) work in MongoDB?",
+    answer: "Store GeoJSON points (`{ type: 'Point', coordinates: [lng, lat] }`—note longitude first!), create a `2dsphere` index, and query nearby locations with `$near` or the `$geoNear` aggregation stage (must be the first stage) or polygons with `$geoWithin`.",
+    code: `db.places.createIndex({ location: "2dsphere" });
+db.places.aggregate([
+  {
+    $geoNear: {
+      near: { type: "Point", coordinates: [-73.9667, 40.78] },
+      distanceField: "distMeters",
+      maxDistance: 2000,
+      spherical: true
+    }
+  }
+]);`,
+    language: "javascript",
+    keyTakeaway: "GeoJSON stores `[longitude, latitude]` and requires a `2dsphere` index for `$geoNear` and `$geoWithin`."
+  },
+  {
+    id: "mern-medium-116",
+    number: 116,
+    topic: "MongoDB Queries & Indexing",
+    question: "What are Wildcard indexes (`$**`) and Hashed indexes in MongoDB?",
+    answer: "**Wildcard indexes** (`createIndex({ 'metadata.$**': 1 })`) automatically index arbitrary dynamic keys inside polymorphic subdocuments. **Hashed indexes** (`createIndex({ userId: 'hashed' })`) hash the field value to distribute writes evenly across shards for monotonically increasing keys (though they don't support range queries).",
+    code: `db.products.createIndex({ "attributes.$**": 1 });
+db.events.createIndex({ tenantId: "hashed" });`,
+    language: "javascript",
+    keyTakeaway: "Use scoped wildcard indexes for dynamic attributes and hashed indexes for even shard key distribution."
+  },
+  {
+    id: "mern-medium-117",
+    number: 117,
+    topic: "MongoDB Queries & Indexing",
+    question: "What is the difference between `$elemMatch` and `$regex`, and how do you use `$sample` in aggregations?",
+    answer: "`$elemMatch` matches documents where *at least one single array element* satisfies **all** listed conditions simultaneously (without `$elemMatch`, conditions can match across *different* elements). `$regex` performs pattern matching (prefix-anchored `/^foo/` can use indexes; unanchored cannot). `$sample: { size: 5 }` randomly picks N documents in an aggregation pipeline.",
+    code: `db.inventory.find({ items: { $elemMatch: { qty: { $gt: 10, $lt: 20 } } } });
+db.orders.aggregate([{ $sample: { size: 5 } }]);`,
+    language: "javascript",
+    keyTakeaway: "Use `$elemMatch` whenever multiple conditions must match the *same* array element."
+  },
+  {
+    id: "mern-medium-118",
+    number: 118,
+    topic: "Mongoose & MongoDB Modeling",
+    question: "How do MongoDB Schema Validation (`$jsonSchema`) and `collMod` enforce integrity at the database level?",
+    answer: "Even though MongoDB is schema-flexible, you can attach a JSON Schema `validator` during `createCollection` or on an existing collection via `db.runCommand({ collMod: 'users', validator: { $jsonSchema: ... } })`—blocking invalid writes from *any* service or shell, not just Mongoose.",
+    code: `db.createCollection("users", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["name", "email"],
+      properties: { email: { bsonType: "string" } }
+    }
+  }
+});`,
+    language: "javascript",
+    keyTakeaway: "`$jsonSchema` validators enforce document rules directly inside MongoDB across all clients."
+  },
+  {
+    id: "mern-medium-119",
+    number: 119,
+    topic: "Mongoose & MongoDB Modeling",
+    question: "What are common MongoDB schema design patterns like Subset, Tree, and Single View?",
+    answer: "The **Subset Pattern** keeps only the most frequently accessed fields (e.g., top 5 reviews) inside the parent document so the working set fits in RAM, storing the full list in a separate collection. The **Tree Pattern** models hierarchies using parent/child refs or materialized paths. **Single View** materializes combined data from multiple sources into one queryable document.",
+    language: "javascript",
+    keyTakeaway: "Use the Subset Pattern to prevent unbounded arrays from bloating documents and blowing out WiredTiger RAM."
+  },
+  {
+    id: "mern-medium-120",
+    number: 120,
+    topic: "MongoDB Operations",
+    question: "Why did MongoDB deprecate `mapReduce()` in favor of the Aggregation Pipeline?",
+    answer: "`mapReduce()` runs single-threaded JavaScript inside the database engine, making it slow and memory-heavy. The C++-native **Aggregation Pipeline** (`$match`, `$group`, `$unwind`, `$project`) runs orders of magnitude faster, uses indexes automatically, and replaces Map-Reduce in modern MongoDB.",
+    language: "javascript",
+    keyTakeaway: "Always prefer native Aggregation Pipelines over legacy JavaScript `mapReduce` for analytics."
+  },
+  {
+    id: "mern-medium-121",
+    number: 121,
+    topic: "Testing & Ops",
+    question: "How do you write fast integration tests for Mongoose models using `mongodb-memory-server`?",
+    answer: "`mongodb-memory-server` spins up a real ephemeral `mongod` instance in memory during your Jest/Mocha/Vitest suite (`beforeAll`/`afterAll`), letting you test real Mongoose validations, unique indexes, transactions, and queries without polluting a shared staging DB.",
+    code: `const mongo = await MongoMemoryServer.create();
+await mongoose.connect(mongo.getUri());
+// Run tests against real Mongoose models, then disconnect & mongo.stop()`,
+    language: "javascript",
+    keyTakeaway: "`mongodb-memory-server` tests real MongoDB queries and indexes cleanly in CI without external DB state."
+  },
+  {
+    id: "mern-medium-122",
+    number: 122,
+    topic: "MongoDB Operations",
+    question: "How do `mongodump`/`mongorestore` and `mongostat`/`mongotop` help manage MongoDB operations?",
+    answer: "`mongodump` and `mongorestore` export and restore BSON backups for migrations or disaster recovery. `mongostat` gives real-time per-second insert/query/lock/memory counters, while `mongotop` shows read/write time spent per collection.",
+    code: `mongodump --uri="mongodb://localhost:27017/app" --out=/backup
+mongostat --host localhost --port 27017`,
+    language: "bash",
+    keyTakeaway: "Use `mongostat`/`mongotop` for live cluster telemetry and `mongodump`/`mongorestore` for BSON backups."
+  },
+  {
+    id: "mern-medium-123",
+    number: 123,
+    topic: "React & Full-Stack",
+    question: "What are the tradeoffs of using TypeScript in a full-stack MERN codebase?",
+    answer: "TypeScript catches contract mismatches, missing properties, and null/undefined bugs at compile time and improves IDE refactoring across React components and Express controllers—at the cost of a compile step (`tsc`/build config) and maintaining shared DTO/Zod schemas.",
+    language: "javascript",
+    keyTakeaway: "Pair TypeScript or shared Zod schemas across React and Express to catch API payload mismatches early."
   }
 ];
 

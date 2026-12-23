@@ -60,9 +60,15 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
   const submittedOnceRef = useRef(false);
 
   const answersRef = useRef(answers);
-  answersRef.current = answers;
   const telemetryRef = useRef({ tabSwitches, devToolsTriggers, copyAttempts });
-  telemetryRef.current = { tabSwitches, devToolsTriggers, copyAttempts };
+
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
+
+  useEffect(() => {
+    telemetryRef.current = { tabSwitches, devToolsTriggers, copyAttempts };
+  }, [tabSwitches, devToolsTriggers, copyAttempts]);
 
   const majorStrikes = tabSwitches + devToolsTriggers;
 
@@ -370,11 +376,11 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
 
   if (hydrated && !isUnlocked && phase === "briefing") {
     return (
-      <div className="min-h-screen bg-drafting-grid">
+      <div className="min-h-screen bg-studio-grid">
         <Navbar />
         <main className="mx-auto max-w-2xl px-4 py-16">
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-8 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-[#FF4D1A]/30 bg-[var(--accent-soft)] text-[#FF4D1A]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] text-[var(--accent)]">
               <Lock className="h-7 w-7" />
             </div>
             <h1 className="font-display mt-4 text-2xl font-bold">
@@ -387,12 +393,12 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
               </strong>{" "}
               to unlock this 100-question proctored MCQ exam.
             </p>
-            <p className="mt-3 font-mono text-sm font-bold text-[#FF4D1A]">
+            <p className="mt-3 font-mono text-sm font-bold text-[var(--accent)]">
               PROGRESS: {completedCount} / {totalPrepCount} MASTERED
             </p>
             <Link
               href={`/stack/${stack.id}?tier=${tier.id}`}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#FF4D1A] px-6 py-3 font-mono text-xs font-bold text-white transition hover:brightness-110"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3 font-mono text-xs font-bold text-[var(--accent-ink)] transition hover:brightness-110"
             >
               <ArrowLeft className="h-4 w-4" />
               RETURN TO PREP WORKSPACE
@@ -404,7 +410,7 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
   }
 
   return (
-    <div className="min-h-screen bg-drafting-grid">
+    <div className="min-h-screen bg-studio-grid">
       <Navbar quizLocked={phase === "active"} />
 
       <main className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
@@ -416,18 +422,18 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
           >
             <Link
               href={`/stack/${stack.id}?tier=${tier.id}`}
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--text-secondary)] hover:text-[#FF4D1A]"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               BACK TO {stack.shortName.toUpperCase()}
             </Link>
 
             <div className="mt-5 flex items-center gap-3.5">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FF4D1A] text-white">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-ink)]">
                 <ShieldCheck className="h-6 w-6" />
               </div>
               <div>
-                <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF4D1A]">
+                <span className="font-mono text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
                   PROCTORED ASSESSMENT
                 </span>
                 <h1 className="font-display text-2xl font-bold sm:text-3xl">
@@ -499,7 +505,7 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
             <button
               type="button"
               onClick={startQuiz}
-              className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF4D1A] px-6 py-4 font-mono text-sm font-bold text-white transition hover:brightness-110 cursor-pointer"
+              className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-4 font-mono text-sm font-bold text-[var(--accent-ink)] transition hover:brightness-110 cursor-pointer"
             >
               <Sparkles className="h-4 w-4" />
               START PROCTORED 100-MCQ QUIZ
@@ -509,7 +515,7 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
 
         {(phase === "loading" || phase === "submitting") && (
           <div className="mx-auto max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-10 text-center">
-            <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-[#FF4D1A] border-t-transparent" />
+            <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-[var(--accent)] border-t-transparent" />
             <p className="font-display mt-4 text-base font-bold">
               {phase === "loading"
                 ? "Shuffling 100-MCQ Session..."
@@ -542,7 +548,7 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
           <div className="select-none space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-3.5">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded-md bg-[#FF4D1A]/15 px-2.5 py-1 font-mono text-xs font-bold text-[#FF4D1A]">
+                <span className="rounded-md bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--accent)]">
                   {stack.shortName.toUpperCase()} • {tier.label.toUpperCase()}
                 </span>
                 <span className="font-mono text-xs font-bold tabular-nums">
@@ -568,7 +574,7 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
                       : "border-[var(--border-subtle)] bg-[var(--bg-secondary)]"
                   }`}
                 >
-                  <Clock className="h-4 w-4 text-[#FF4D1A]" />
+                  <Clock className="h-4 w-4 text-[var(--accent)]" />
                   {formatDuration(remainingSec)}
                 </div>
 
@@ -629,7 +635,7 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="rounded-md bg-[#FF4D1A]/15 px-2.5 py-1 font-mono text-xs font-bold text-[#FF4D1A]">
+                        <span className="rounded-md bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--accent)]">
                           MCQ #{currentIdx + 1} / {session.totalQuestions}
                         </span>
                         <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--text-secondary)]">
@@ -691,15 +697,15 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
                             }}
                             className={`flex w-full items-start gap-3.5 rounded-xl border p-4 text-left text-sm transition cursor-pointer ${
                               selected
-                                ? "border-[#FF4D1A] bg-[var(--accent-soft)]"
-                                : "border-[var(--border-subtle)] bg-[var(--bg-secondary)] hover:border-zinc-500"
+                                ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                                : "border-[var(--border-subtle)] bg-[var(--bg-secondary)] hover:border-[var(--accent)]/40"
                             }`}
                           >
                             <span
                               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold ${
                                 selected
-                                  ? "bg-[#FF4D1A] text-white"
-                                  : "bg-zinc-500/15 text-[var(--text-secondary)]"
+                                  ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                                  : "bg-[var(--border-subtle)] text-[var(--text-secondary)]"
                               }`}
                             >
                               {letter}
@@ -733,7 +739,7 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
                             Math.min(session.questions.length - 1, i + 1)
                           )
                         }
-                        className="inline-flex items-center gap-1 rounded-xl bg-[var(--text-primary)] px-4 py-2.5 font-mono text-xs font-bold text-[var(--bg-primary)] disabled:opacity-40 cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent)] px-4 py-2.5 font-mono text-xs font-bold text-[var(--accent-ink)] transition hover:brightness-110 disabled:opacity-40 cursor-pointer"
                       >
                         NEXT
                         <ChevronRight className="h-4 w-4" />
@@ -749,7 +755,7 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
                     <h3 className="font-mono text-xs font-bold uppercase tracking-wider">
                       EXAM MATRIX (100)
                     </h3>
-                    <span className="font-mono text-xs text-[#FF4D1A]">
+                    <span className="font-mono text-xs text-[var(--accent)]">
                       {answeredCount}/100
                     </span>
                   </div>
@@ -766,7 +772,7 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
                           onClick={() => setCurrentIdx(idx)}
                           className={`flex h-7 items-center justify-center rounded font-mono text-[11px] font-bold transition cursor-pointer ${
                             isCurr
-                              ? "bg-[#FF4D1A] text-white"
+                              ? "bg-[var(--accent)] text-[var(--accent-ink)]"
                               : isFlag
                               ? "border border-amber-500/50 bg-amber-500/20 text-amber-400"
                               : isAns
@@ -847,7 +853,7 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
                   </button>
                   <Link
                     href={`/stack/${stack.id}?tier=${tier.id}`}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#FF4D1A] px-5 py-3 font-mono text-xs font-bold text-white"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-mono text-xs font-bold text-[var(--accent-ink)]"
                   >
                     <Award className="h-4 w-4" />
                     BACK TO {stack.shortName.toUpperCase()}
@@ -920,7 +926,7 @@ export default function QuizArena({ stack, tier, totalPrepCount }) {
                       onClick={() => setReviewFilter(tab.id)}
                       className={`rounded-lg px-3 py-1.5 transition cursor-pointer ${
                         reviewFilter === tab.id
-                          ? "bg-[#FF4D1A] text-white"
+                          ? "bg-[var(--accent)] text-[var(--accent-ink)]"
                           : "bg-[var(--bg-secondary)] text-[var(--text-secondary)]"
                       }`}
                     >

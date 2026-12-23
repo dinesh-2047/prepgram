@@ -1320,6 +1320,101 @@ const acquired = await redis.set(lockKey, token, "NX", "PX", 10_000);
     answer:
       "1) **Edge/CDN**: serve static React bundles + public `stale-while-revalidate` responses at CDN; enforce WAF & rate limits. 2) **Stateless Express Tier**: run horizontally scaled Node pods with `keepAliveTimeout > ALB`, graceful `SIGTERM` shutdown, Zod validation, and OpenTelemetry tracing. 3) **Caching & Queues**: Redis (`allkeys-lru`) cache-aside with stampede locks for hot reads, plus separate `noeviction` Redis + BullMQ workers for async jobs and Socket.IO pub/sub. 4) **MongoDB**: replica set/sharded cluster with ESR compound/partial indexes, `.lean()` + `.maxTimeMS()`, cursor pagination, and `w: 'majority'` transactions where ACID guarantees are required.",
     keyTakeaway: "High-scale MERN pairs CDN edge caching, stateless horizontally scaled Express pods, isolated Redis cache/queues, and ESR-indexed MongoDB."
+  },
+  {
+    id: "mern-hard-106",
+    number: 106,
+    topic: "System Design & Architecture",
+    question: "How would you design the database schema for a high-traffic social media platform?",
+    answer: "Separate core entities cleanly: **Users** (indexed username/email), **Posts** (authorId, content, counters for likes/comments), **Comments** (postId + createdAt index for cursor pagination), **Likes** (unique compound `{ postId, userId }` to prevent duplicate likes), **Follows** (`{ followerId, followeeId }` indexed both directions), and **Notifications** (recipientId + read + createdAt). Use fan-out-on-write or hybrid feeds in Redis for celebrity vs normal users.",
+    language: "javascript",
+    keyTakeaway: "Model unique composite keys for likes/follows, pre-compute counters, and paginate feeds/comments with cursor indexes."
+  },
+  {
+    id: "mern-hard-107",
+    number: 107,
+    topic: "System Design & Architecture",
+    question: "How do you safely refactor a monolithic MERN backend into microservices?",
+    answer: "1) Identify **bounded contexts** (Auth, Billing, Orders, Notifications). 2) Introduce an **API Gateway** (Strangler Fig pattern) to route traffic incrementally. 3) Extract one domain service at a time with its **own isolated database** (no shared cross-service DB tables!). 4) Replace in-process calls with synchronous REST/gRPC or async message queues (Outbox pattern) and add distributed tracing.",
+    language: "javascript",
+    keyTakeaway: "Extract bounded contexts incrementally via the Strangler Fig pattern with database-per-service isolation."
+  },
+  {
+    id: "mern-hard-108",
+    number: 108,
+    topic: "API Design & Versioning",
+    question: "What are the main REST API versioning strategies, and how do you handle backward compatibility?",
+    answer: "Common strategies include **URI versioning** (`/api/v1/users`, easiest to cache/debug), **Header versioning** (`Accept: application/vnd.app.v1+json`), and **Query parameter** (`?version=1`). Pair versioning with additive-only non-breaking changes, `Deprecation`/`Sunset` headers, feature flags, and clear migration windows.",
+    language: "javascript",
+    keyTakeaway: "Prefer additive non-breaking changes first; when breaking changes are unavoidable, use `/api/v1/` URI versioning with deprecation notices."
+  },
+  {
+    id: "mern-hard-109",
+    number: 109,
+    topic: "Real-Time Architecture",
+    question: "How do GraphQL Subscriptions compare to raw WebSockets or Socket.IO?",
+    answer: "Raw **WebSockets / Socket.IO** operate at the transport/messaging protocol layer for arbitrary low-latency bidirectional events (chat, multiplayer state, presence). **GraphQL Subscriptions** run *over* WebSockets as a typed schema operation (`subscription { messageAdded { id text } }`), integrating real-time updates directly with Apollo/Relay caches.",
+    language: "javascript",
+    keyTakeaway: "WebSockets provide general transport; GraphQL Subscriptions layer typed query selection and client cache integration on top."
+  },
+  {
+    id: "mern-hard-110",
+    number: 110,
+    topic: "Data Consistency",
+    question: "What is the difference between Optimistic and Pessimistic Concurrency Control?",
+    answer: "**Optimistic concurrency** assumes conflicts are rare: it reads a `version` (`__v`) or timestamp and updates conditionally (`WHERE _id = id AND __v = v`), retrying or returning `409 Conflict` if someone else modified the record first. **Pessimistic concurrency** locks the row/document upfront (`SELECT ... FOR UPDATE`) to block concurrent writers until commit.",
+    code: `const res = await Order.updateOne(
+  { _id: orderId, __v: expectedVersion },
+  { $set: { status: "PAID" }, $inc: { __v: 1 } }
+);
+if (res.modifiedCount === 0) throw new Error("409 Conflict: stale version");`,
+    language: "javascript",
+    keyTakeaway: "Optimistic locking with version fields avoids holding DB locks across network round-trips."
+  },
+  {
+    id: "mern-hard-111",
+    number: 111,
+    topic: "Product & Experimentation",
+    question: "How do you architect A/B testing safely across a React frontend and Node.js backend?",
+    answer: "Assign users deterministically via a hash of `userId + experimentId` (stored in a sticky cookie/profile so users never flicker between A and B), expose assignments via feature flags, track conversion events cleanly, and validate sample size/statistical significance before shipping the winner.",
+    language: "javascript",
+    keyTakeaway: "Use deterministic user hashing + sticky assignment so users stay in one experiment bucket across sessions."
+  },
+  {
+    id: "mern-hard-112",
+    number: 112,
+    topic: "Software Craft",
+    question: "How do SOLID and DRY principles apply to modern JavaScript/MERN architecture?",
+    answer: "**DRY** avoids duplicating business rules so changes happen in one place (without over-abstracting unrelated code). **SOLID** guides modular design: Single Responsibility (controllers vs services), Open/Closed (pluggable Express middleware/strategies), Liskov & Interface Segregation (small focused contracts), and Dependency Inversion (services accept repository/mailer abstractions for easy testing).",
+    language: "javascript",
+    keyTakeaway: "Apply Dependency Inversion and Single Responsibility in Node services to keep business logic decoupled and testable."
+  },
+  {
+    id: "mern-hard-113",
+    number: 113,
+    topic: "Incident & Engineering Scenarios",
+    question: "Scenario: How should you handle a critical production outage in a MERN application?",
+    answer: "1) **Triage & Mitigate**: assess blast radius via error/latency dashboards; roll back bad deploy or toggle feature flag immediately to restore service before root-causing. 2) **Communicate**: update stakeholders/status page clearly. 3) **Root Cause & Fix**: reproduce in staging, write regression tests, deploy fix. 4) **Blameless Postmortem**: document timeline and add monitors/guardrails.",
+    language: "javascript",
+    keyTakeaway: "Restore customer service first (rollback/feature-flag), then perform root-cause analysis and blameless postmortem prevention."
+  },
+  {
+    id: "mern-hard-114",
+    number: 114,
+    topic: "Incident & Engineering Scenarios",
+    question: "Scenario: How do you explain complex technical debt or architecture tradeoffs to non-technical stakeholders?",
+    answer: "Translate technical causes into business impact: frame database indexing, test coverage, or monolith refactoring in terms of **customer latency, outage risk, feature delivery velocity, and cloud cost**—and present clear options with timelines rather than jargon.",
+    language: "javascript",
+    keyTakeaway: "Frame architectural tradeoffs around user experience, risk reduction, cost, and delivery speed."
+  },
+  {
+    id: "mern-hard-115",
+    number: 115,
+    topic: "Observability & Metrics",
+    question: "What key technical and product metrics should you monitor on a full-stack web application dashboard?",
+    answer: "Combine **Application/Infra** metrics (p95/p99 latency, throughput RPS, 4xx/5xx error rate, Node event-loop lag, DB query duration, MTTR) with **Frontend/User** metrics (LCP, INP, CLS, JS error rate) and **Product** metrics (conversion rate, retention, funnel drop-off).",
+    language: "javascript",
+    keyTakeaway: "Pair backend RED/USE telemetry with frontend Core Web Vitals and product funnel metrics."
   }
 ];
 

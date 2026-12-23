@@ -1179,5 +1179,96 @@ p  { margin-top: 16px; }
     question: "What do `cursor: pointer`, `pointer-events: none`, and `user-select: none` control?",
     answer: "`cursor: pointer` changes the mouse cursor to a hand icon on hover (conventionally for links/buttons). `pointer-events: none` makes an element transparent to mouse clicks and hover events so clicks pass through to elements underneath. `user-select: none` prevents users from highlighting text inside UI controls like drag handles or buttons.",
     keyTakeaway: "`pointer-events: none` lets clicks pass through decorative overlays, while `user-select: none` prevents accidental text highlighting."
+  },
+  {
+    id: "html-css-basic-106",
+    number: 106,
+    topic: "Media & Fallbacks",
+    question: "How do you handle broken images gracefully in HTML using the `onerror` attribute?",
+    answer: "The `onerror` event attribute on `<img>` executes JavaScript if the image fails to load (404 or network error), letting you swap `src` to a reliable placeholder image. Always clear `this.onerror = null` inside the handler so a missing fallback image doesn't trigger an infinite error loop.",
+    code: `<img
+  src="/images/avatar.jpg"
+  alt="User profile avatar"
+  onerror="this.onerror=null; this.src='/images/placeholder.png';"
+/>`,
+    language: "html",
+    keyTakeaway: "Use `onerror` with `this.onerror = null` to swap broken images cleanly without infinite fallback loops."
+  },
+  {
+    id: "html-css-basic-107",
+    number: 107,
+    topic: "Forms & Inputs",
+    question: "What are the HTML5 `<datalist>` and `<output>` elements used for?",
+    answer: "`<datalist>` pairs with an `<input list=\"...\">` to provide native autocomplete suggestions while still allowing free-form user input (unlike `<select>`). `<output>` represents the live result of a calculation or user interaction inside a `<form>`.",
+    code: `<form oninput="total.value = Number(qty.value) * 15">
+  <input list="browsers" name="browser" placeholder="Pick browser" />
+  <datalist id="browsers">
+    <option value="Chrome" />
+    <option value="Firefox" />
+    <option value="Safari" />
+  </datalist>
+  <input id="qty" type="number" value="2" />
+  <output name="total" for="qty">30</output>
+</form>`,
+    language: "html",
+    keyTakeaway: "`<datalist>` adds native autocomplete hints to `<input>` without restricting custom values; `<output>` displays calculated form values."
+  },
+  {
+    id: "html-css-basic-108",
+    number: 108,
+    topic: "Assets & Optimization",
+    question: "What are CSS Sprites, and why were they created?",
+    answer: "CSS Sprites combine multiple small icons or images into a single image sheet and display individual icons using `width`, `height`, and `background-position`. Historically, sprites dramatically reduced HTTP/1.1 round-trip requests; today SVG sprite sheets (`<svg><use href=\"#icon\"/></svg>`) are preferred for crisp scaling.",
+    code: `.icon {
+  width: 32px;
+  height: 32px;
+  background-image: url("sprites.png");
+}
+.icon-home { background-position: 0 0; }
+.icon-mail { background-position: -32px 0; }`,
+    language: "css",
+    keyTakeaway: "CSS sprites pack multiple icons into one asset via `background-position` to reduce HTTP requests."
+  },
+  {
+    id: "html-css-basic-109",
+    number: 109,
+    topic: "CSS Tooling",
+    question: "What are CSS preprocessors like SASS and LESS, and what features do they add?",
+    answer: "CSS preprocessors extend CSS with variables, nested selectors, mixins, functions, and partials that compile down to standard browser-readable CSS at build time. Modern CSS now natively supports custom properties (`--var`) and CSS nesting, reducing the need for heavy preprocessors.",
+    code: `$primary-color: #2d4bff;
+
+.button {
+  background-color: $primary-color;
+  color: #fff;
+  &:hover {
+    opacity: 0.9;
+  }
+}`,
+    language: "css",
+    keyTakeaway: "Preprocessors compile variables, nesting, and mixins into standard CSS—many of which now exist natively."
+  },
+  {
+    id: "html-css-basic-110",
+    number: 110,
+    topic: "Browser Compatibility",
+    question: "How do vendor prefixes, `@supports` feature queries, and polyfills handle cross-browser compatibility?",
+    answer: "Vendor prefixes (`-webkit-`, `-moz-`) enable experimental browser implementations (usually added automatically by Autoprefixer). `@supports (display: grid)` conditionally applies CSS only when the browser supports that property/value. Polyfills are JavaScript fallbacks that emulate missing modern web APIs on older browsers.",
+    code: `@supports (display: grid) {
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}`,
+    language: "css",
+    keyTakeaway: "Combine `@supports` progressive enhancement in CSS with build-time Autoprefixer instead of hand-writing vendor prefixes."
+  },
+  {
+    id: "html-css-basic-111",
+    number: 111,
+    topic: "CSS Architecture",
+    question: "What are the main pros and cons of using component/CSS frameworks like Bootstrap?",
+    answer: "Bootstrap provides pre-built responsive grids, accessible UI components, and consistent utility classes that accelerate prototyping and internal admin tools. The tradeoff is extra CSS/JS payload if unused styles aren't tree-shaken and a recognizable default look unless heavily customized via Sass variables.",
+    language: "html",
+    keyTakeaway: "UI frameworks speed up standard layouts and components at the cost of bundle size and customization effort."
   }
 ];

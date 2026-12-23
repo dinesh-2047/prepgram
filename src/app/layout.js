@@ -25,19 +25,19 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "Prepgram — Web Engineering Interview Studio",
+  title: "Prepgram — Engineering Interview Studio",
   description:
-    "Offline-first interview preparation studio for HTML & CSS, JavaScript, React.js, Node.js, MERN Stack, Frontend & Backend Systems with 2,200+ Q&As and proctored 100-MCQ assessments.",
+    "Offline-first interview preparation across 7 web stacks with 2,205 Q&As and proctored 100-MCQ assessments.",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-[#FF4D1A]/25 selection:text-[#FF4D1A]">
+      <body className="min-h-full flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-[var(--accent)] selection:text-[var(--accent-ink)]">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

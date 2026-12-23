@@ -1,19 +1,64 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "prepgram_progress_v1";
 const PROGRESS_EVENT = "prepgram:progress-updated";
 
 const DEFAULT_STATE = {
   version: 1,
-  theme: "dark",
+  theme: "light",
   streak: {
     count: 1,
     lastDate: null,
   },
   tiers: {},
 };
+
+let cachedRaw = null;
+let cachedSnapshot = DEFAULT_STATE;
+
+function getClientSnapshot() {
+  if (typeof window === "undefined") return DEFAULT_STATE;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_STATE;
+    if (raw === cachedRaw) return cachedSnapshot;
+    const parsed = JSON.parse(raw);
+    cachedRaw = raw;
+    cachedSnapshot = {
+      ...DEFAULT_STATE,
+      ...parsed,
+      tiers: parsed?.tiers || {},
+      streak: parsed?.streak || DEFAULT_STATE.streak,
+    };
+    return cachedSnapshot;
+  } catch {
+    return DEFAULT_STATE;
+  }
+}
+
+function getServerSnapshot() {
+  return DEFAULT_STATE;
+}
+
+function subscribeProgress(callback) {
+  if (typeof window === "undefined") return () => {};
+  const onCustom = () => callback();
+  const onStorage = (e) => {
+    if (e.key === STORAGE_KEY) callback();
+  };
+  window.addEventListener(PROGRESS_EVENT, onCustom);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(PROGRESS_EVENT, onCustom);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+const subscribeHydration = () => () => {};
+const getHydratedClient = () => true;
+const getHydratedServer = () => false;
 
 function todayKey() {
   const now = new Date();
@@ -194,30 +239,16 @@ export function setStoredTheme(theme) {
 }
 
 export function usePrepProgress() {
-  const [state, setState] = useState(DEFAULT_STATE);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    setState(loadProgressState());
-    setHydrated(true);
-
-    const handleUpdate = (e) => {
-      if (e?.detail) setState(e.detail);
-      else setState(loadProgressState());
-    };
-    const handleStorage = (e) => {
-      if (e.key === STORAGE_KEY) {
-        setState(loadProgressState());
-      }
-    };
-
-    window.addEventListener(PROGRESS_EVENT, handleUpdate);
-    window.addEventListener("storage", handleStorage);
-    return () => {
-      window.removeEventListener(PROGRESS_EVENT, handleUpdate);
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, []);
+  const state = useSyncExternalStore(
+    subscribeProgress,
+    getClientSnapshot,
+    getServerSnapshot
+  );
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    getHydratedClient,
+    getHydratedServer
+  );
 
   const getTier = useCallback(
     (stackId, tierId) => getTierProgress(state, stackId, tierId),

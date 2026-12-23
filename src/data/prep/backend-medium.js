@@ -1187,5 +1187,59 @@ if (existing) {
     question: "Why can webhooks arrive out of order (e.g., `invoice.paid` before `invoice.created`), and how do you handle it?",
     answer: "Distributed queues, retries on transient errors, and parallel dispatchers mean webhooks don't guarantee strict ordering. Design consumers to either: (1) check entity timestamps/version numbers before applying state transitions (ignoring stale events), or (2) treat the webhook as a lightweight notification trigger and fetch the current canonical resource state from the provider's API.",
     keyTakeaway: "Never assume webhook ordering; guard state machines with timestamps/versions or fetch canonical state on receipt."
+  },
+  {
+    id: "backend-medium-106",
+    number: 106,
+    topic: "SQL & Databases",
+    question: "When should you use database Triggers and Stored Procedures versus application-layer service logic?",
+    answer: "Triggers and stored procedures run inside the DB engine—useful for strict cross-client audit trails or ultra-low-latency bulk data integrity when multiple disparate apps write to the same DB. However, they are harder to version-control, unit-test, and horizontally scale than application-layer services, so most modern backends keep business logic in app code.",
+    language: "javascript",
+    keyTakeaway: "Prefer application-layer logic for testability and versioning; reserve DB triggers for unavoidable cross-app invariants."
+  },
+  {
+    id: "backend-medium-107",
+    number: 107,
+    topic: "SQL & Databases",
+    question: "What are the tradeoffs of using an ORM (Prisma/Sequelize/TypeORM) or ODM (Mongoose) vs raw SQL/driver queries?",
+    answer: "ORMs/ODMs speed up CRUD development, enforce model schemas/types, and protect against basic injection out of the box. The tradeoffs are abstraction leaks (hidden N+1 queries, suboptimal generated joins) and runtime hydration overhead—so performance-critical reporting queries often drop down to raw SQL or lean driver queries.",
+    language: "javascript",
+    keyTakeaway: "ORMs accelerate safe CRUD, but inspect generated SQL (`EXPLAIN`) and use raw queries for complex analytical joins."
+  },
+  {
+    id: "backend-medium-108",
+    number: 108,
+    topic: "APIs & Protocols",
+    question: "What are the core architectural differences between SOAP and REST APIs?",
+    answer: "**SOAP** is a strict XML-based messaging protocol using WSDL contracts, built-in WS-Security, and formal envelope standards—still found in banking/legacy enterprise integrations. **REST** is a lightweight architectural style leveraging standard HTTP verbs, status codes, caching, and JSON payloads for modern web and mobile APIs.",
+    language: "javascript",
+    keyTakeaway: "SOAP enforces strict XML/WSDL contracts; REST embraces HTTP semantics and lightweight JSON."
+  },
+  {
+    id: "backend-medium-109",
+    number: 109,
+    topic: "HTTP & REST",
+    question: "What is the exact difference between HTTP `PUT` and `PATCH`?",
+    answer: "`PUT` is **idempotent** and replaces the entire target resource with the full representation sent in the body (omitted optional fields are cleared/reset). `PATCH` applies **partial modifications** (only changed fields); depending on the patch operation (e.g. `$inc` vs `$set`), `PATCH` is not necessarily idempotent.",
+    code: `// PUT replaces entire user
+PUT /users/123   { "name": "Ada", "email": "ada@dev.io" }
+// PATCH modifies only changed fields
+PATCH /users/123 { "name": "Ada Lovelace" }`,
+    language: "javascript",
+    keyTakeaway: "`PUT` replaces the full resource idempotently; `PATCH` applies partial updates."
+  },
+  {
+    id: "backend-medium-110",
+    number: 110,
+    topic: "Web Security",
+    question: "How do you protect a web application against Clickjacking attacks?",
+    answer: "Clickjacking tricks users into clicking hidden buttons inside an attacker's transparent `<iframe>`. Prevent it from the backend by sending `Content-Security-Policy: frame-ancestors 'none'` (or `'self'`) along with the legacy `X-Frame-Options: DENY` / `SAMEORIGIN` header.",
+    code: `app.use((req, res, next) => {
+  res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
+  res.setHeader("X-Frame-Options", "DENY");
+  next();
+});`,
+    language: "javascript",
+    keyTakeaway: "Block unauthorized framing with `CSP: frame-ancestors 'none'` and `X-Frame-Options: DENY`."
   }
 ];

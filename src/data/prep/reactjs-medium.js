@@ -1371,5 +1371,143 @@ expect(screen.getByText("Count: 1")).toBeInTheDocument();`,
     answer: "It is the exact same cleanup function: when dependencies change, React runs the previous render's cleanup *first* (using the previous render's closed-over values) and then runs the new effect; on unmount, React runs the final render's cleanup one last time.",
     language: "javascript",
     keyTakeaway: "Cleanup functions always close over the values from the render that created that specific effect."
+  },
+  {
+    id: "reactjs-medium-106",
+    number: 106,
+    topic: "Class Components & Legacy",
+    question: "What is `React.PureComponent`, and how does `shouldComponentUpdate` optimize class components?",
+    answer: "`React.PureComponent` automatically implements `shouldComponentUpdate()` with a shallow comparison of `props` and `state`, skipping re-renders when shallow values haven't changed (the class equivalent of `React.memo`). Overriding `shouldComponentUpdate(nextProps, nextState)` manually lets you customize that bailout check.",
+    code: `class PriceTag extends React.PureComponent {
+  render() {
+    return <span>\${this.props.price}</span>;
+  }
+}`,
+    language: "jsx",
+    keyTakeaway: "`PureComponent` shallow-compares props/state in `shouldComponentUpdate`; functional components use `React.memo`."
+  },
+  {
+    id: "reactjs-medium-107",
+    number: 107,
+    topic: "Component Patterns",
+    question: "What is a Higher-Order Component (HOC) in React, and when are custom hooks preferred today?",
+    answer: "An HOC is a function `(WrappedComponent) => EnhancedComponent` that wraps a component to inject cross-cutting props or behavior (auth guards, loading spinners, logging). Today, custom hooks replace most HOCs because hooks compose cleanly without wrapper hell or prop-name collisions.",
+    code: `function withLoading(Component) {
+  return function Enhanced({ isLoading, ...props }) {
+    if (isLoading) return <p>Loading...</p>;
+    return <Component {...props} />;
+  };
+}`,
+    language: "jsx",
+    keyTakeaway: "HOCs wrap components to share logic, though custom hooks are now preferred for cleaner composition."
+  },
+  {
+    id: "reactjs-medium-108",
+    number: 108,
+    topic: "Class Components & Legacy",
+    question: "Which React class lifecycle methods were deprecated in React 16/17, and what replaced them?",
+    answer: "`componentWillMount`, `componentWillReceiveProps`, and `componentWillUpdate` were deprecated (prefixed `UNSAFE_`) because they could fire multiple times or cause memory leaks under async/concurrent rendering. Replace them with `componentDidMount`, `static getDerivedStateFromProps` (or keyed resets), and `getSnapshotBeforeUpdate` + `componentDidUpdate`.",
+    language: "javascript",
+    keyTakeaway: "Avoid `componentWillMount/ReceiveProps/Update`; use `componentDidMount` or functional `useEffect` hooks."
+  },
+  {
+    id: "reactjs-medium-109",
+    number: 109,
+    topic: "State Management",
+    question: "What are the three core principles of Redux (Store, Actions, Reducers), and how does `redux-thunk` handle async logic?",
+    answer: "Redux relies on: (1) a **Single Source of Truth** store, (2) **Read-only State** changed only by dispatching plain action objects, and (3) **Pure Reducers** `(state, action) => newState`. Middleware like `redux-thunk` lets action creators return async functions `(dispatch) => ...` so API calls can dispatch loading/success/error actions.",
+    code: `const fetchUser = (id) => async (dispatch) => {
+  dispatch({ type: "USER_LOADING" });
+  const user = await fetch(\`/api/users/\${id}\`).then((r) => r.json());
+  dispatch({ type: "USER_LOADED", payload: user });
+};`,
+    language: "javascript",
+    keyTakeaway: "Redux updates state via pure reducers and dispatched actions; `redux-thunk` middleware handles async side effects."
+  },
+  {
+    id: "reactjs-medium-110",
+    number: 110,
+    topic: "State Management",
+    question: "How do you write custom Redux middleware?",
+    answer: "Redux middleware uses a curried signature `store => next => action => { ... }`. It intercepts every dispatched action before it hits the reducer—useful for logging, analytics, crash reporting, or auth token injection—and passes control forward by returning `next(action)`.",
+    code: `const loggerMiddleware = (store) => (next) => (action) => {
+  console.log("Dispatching:", action.type);
+  const result = next(action);
+  console.log("Next state:", store.getState());
+  return result;
+};`,
+    language: "javascript",
+    keyTakeaway: "Redux middleware wraps `next(action)` in `store => next => action` to intercept dispatches."
+  },
+  {
+    id: "reactjs-medium-111",
+    number: 111,
+    topic: "Routing & Navigation",
+    question: "How do dynamic routes, nested routes, and programmatic navigation work in React Router?",
+    answer: "React Router maps URL patterns like `/users/:userId` to components and exposes `useParams()` to read `:userId`. Nested routes render child routes inside `<Outlet />`, and `useNavigate()` (replacing legacy `useHistory()`) handles programmatic redirects after form submissions or auth checks.",
+    code: `import { useParams, useNavigate } from "react-router-dom";
+
+function UserProfile() {
+  const { userId } = useParams();
+  const navigate = useNavigate();
+  return <button onClick={() => navigate("/dashboard")}>User {userId}</button>;
+}`,
+    language: "jsx",
+    keyTakeaway: "Use `useParams()` for URL params, `<Outlet />` for nested layouts, and `useNavigate()` for programmatic redirects."
+  },
+  {
+    id: "reactjs-medium-112",
+    number: 112,
+    topic: "Animations & UI",
+    question: "How do you animate mounting and unmounting elements cleanly in React?",
+    answer: "Because React immediately removes unmounted DOM nodes, pure CSS transitions can't animate exit states alone. Libraries like **Framer Motion** (`<AnimatePresence>` + `motion.div` `exit`) or **React Transition Group** (`CSSTransition`) hold the DOM node until the exit animation completes.",
+    code: `import { AnimatePresence, motion } from "framer-motion";
+
+<AnimatePresence>
+  {isOpen && (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      Panel
+    </motion.div>
+  )}
+</AnimatePresence>`,
+    language: "jsx",
+    keyTakeaway: "Use `<AnimatePresence>` (Framer Motion) or `TransitionGroup` to keep unmounting elements alive until exit animations finish."
+  },
+  {
+    id: "reactjs-medium-113",
+    number: 113,
+    topic: "Integrations",
+    question: "How do you integrate GraphQL (Apollo Client) into a React application?",
+    answer: "Wrap your app in `<ApolloProvider client={client}>` configured with an `InMemoryCache`, define queries with `gql`, and use the `useQuery(QUERY)` hook inside components to get `{ loading, error, data }` with automatic normalized caching.",
+    code: `const { loading, error, data } = useQuery(GET_USERS);
+if (loading) return <p>Loading...</p>;
+if (error) return <p>Error: {error.message}</p>;`,
+    language: "jsx",
+    keyTakeaway: "Apollo Client pairs `<ApolloProvider>` + `InMemoryCache` with `useQuery` / `useMutation` hooks."
+  },
+  {
+    id: "reactjs-medium-114",
+    number: 114,
+    topic: "TypeScript & React",
+    question: "What are the best practices for typing React component props, children, and event handlers in TypeScript?",
+    answer: "Define an explicit `interface` or `type` for props (`{ title: string; children?: React.ReactNode }`), type event handlers with `React.ChangeEvent<HTMLInputElement>` or `React.FormEvent`, and prefer plain typed functions over `React.FC` for cleaner generics and explicit `children`.",
+    code: `interface CardProps {
+  title: string;
+  onSave: (val: string) => void;
+}
+function Card({ title, onSave }: CardProps) {
+  return <button onClick={() => onSave(title)}>{title}</button>;
+}`,
+    language: "javascript",
+    keyTakeaway: "Type props explicitly with `React.ReactNode` for children and specific `React.*Event` types for DOM events."
+  },
+  {
+    id: "reactjs-medium-115",
+    number: 115,
+    topic: "React Ecosystem",
+    question: "How does React Native differ from React.js for web?",
+    answer: "Both share React's component model, hooks, and reconciliation, but React.js renders HTML/CSS into a browser DOM, whereas **React Native** renders native iOS/Android UI primitives (`<View>`, `<Text>`), uses `StyleSheet.create` JS objects (Flexbox by default), and navigates via `react-navigation` instead of browser URLs.",
+    language: "jsx",
+    keyTakeaway: "React Native swaps browser DOM and CSS for native mobile components (`View`, `Text`) and JS `StyleSheet` objects."
   }
 ];

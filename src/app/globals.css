@@ -1,25 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  --bg-primary: #09090b;
-  --bg-secondary: #121216;
-  --bg-card: #16161b;
-  --border-subtle: #26262e;
-  --text-primary: #f4f4f5;
-  --text-secondary: #9898a6;
-  --accent: #ff4d1a;
-  --accent-soft: rgba(255, 77, 26, 0.12);
+  /* Default: Midnight Carbon + Warm Bone + Electric Volt */
+  --bg-primary: #0b0c0f;
+  --bg-secondary: #13151a;
+  --bg-card: #16181f;
+  --border-subtle: #262934;
+  --text-primary: #f5f4f0;
+  --text-secondary: #8e92a0;
+  --accent: #c8ff00;
+  --accent-ink: #0b0c0f;
+  --accent-secondary: #4f6bff;
+  --accent-soft: rgba(200, 255, 0, 0.12);
 }
 
 html.light {
-  --bg-primary: #f4f3ee;
-  --bg-secondary: #eae8e0;
+  /* Swiss Alabaster + Obsidian Ink + Electric Cobalt & Volt */
+  --bg-primary: #f6f5f0;
+  --bg-secondary: #eceae2;
   --bg-card: #ffffff;
   --border-subtle: #dcd9ce;
-  --text-primary: #121215;
-  --text-secondary: #565661;
-  --accent: #e03e10;
-  --accent-soft: rgba(224, 62, 16, 0.1);
+  --text-primary: #0e1015;
+  --text-secondary: #5a5e6b;
+  --accent: #2d4bff;
+  --accent-ink: #ffffff;
+  --accent-secondary: #16a34a;
+  --accent-soft: rgba(45, 75, 255, 0.1);
 }
 
 body {
@@ -27,51 +33,28 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .font-display {
   font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
 }
 
-/* Architectural dot-matrix drafting canvas */
-.bg-drafting-grid {
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    rgba(161, 161, 170, 0.16) 1px,
-    transparent 0
-  );
-  background-size: 26px 26px;
+/* Crisp architectural hairline grid */
+.bg-studio-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
-html.light .bg-drafting-grid {
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    rgba(24, 24, 27, 0.14) 1px,
-    transparent 0
-  );
+html.light .bg-studio-grid {
+  background-image:
+    linear-gradient(to right, rgba(14, 16, 21, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 16, 21, 0.045) 1px, transparent 1px);
 }
 
-/* Kinetic topic marquee */
-@keyframes prepgram-marquee {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: prepgram-marquee 38s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-/* Clean custom scrollbar */
+/* Clean scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -82,10 +65,6 @@ html.light .bg-drafting-grid {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(161, 161, 170, 0.25);
+  background: rgba(142, 146, 160, 0.28);
   border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(161, 161, 170, 0.45);
 }

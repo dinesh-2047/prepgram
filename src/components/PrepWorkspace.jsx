@@ -45,7 +45,6 @@ export default function PrepWorkspace({ stack, datasets }) {
   const [activeTier, setActiveTier] = useState(
     TIERS.some((t) => t.id === initialTier) ? initialTier : "basic"
   );
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [answerRevealed, setAnswerRevealed] = useState(false);
   const [autoReveal, setAutoReveal] = useState(false);
@@ -60,6 +59,9 @@ export default function PrepWorkspace({ stack, datasets }) {
 
   const tierMeta = TIERS.find((t) => t.id === activeTier) || TIERS[0];
   const tierProgress = getTier(stack.id, activeTier);
+  const currentIndex = hydrated
+    ? Math.max(0, Math.min(questions.length - 1, tierProgress.lastIndex || 0))
+    : 0;
   const completedSet = useMemo(
     () => new Set(tierProgress.completedIds || []),
     [tierProgress.completedIds]
@@ -74,14 +76,6 @@ export default function PrepWorkspace({ stack, datasets }) {
   const percent =
     totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
   const isQuizUnlocked = totalCount > 0 && completedCount >= totalCount;
-
-  useEffect(() => {
-    if (!hydrated) return;
-    const savedIdx = tierProgress.lastIndex || 0;
-    const clamped = Math.max(0, Math.min(questions.length - 1, savedIdx));
-    setCurrentIndex(clamped);
-    setAnswerRevealed(autoReveal);
-  }, [activeTier, hydrated]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const filteredQuestions = useMemo(() => {
     const qLower = searchQuery.trim().toLowerCase();
@@ -104,7 +98,6 @@ export default function PrepWorkspace({ stack, datasets }) {
   const goToIndex = (idx) => {
     if (idx < 0 || idx >= questions.length) return;
     setDirection(idx >= currentIndex ? 1 : -1);
-    setCurrentIndex(idx);
     setLastQuestionIndex(stack.id, activeTier, idx);
     setAnswerRevealed(autoReveal);
   };
@@ -180,13 +173,12 @@ export default function PrepWorkspace({ stack, datasets }) {
       )
     ) {
       resetTierProgress(stack.id, activeTier);
-      setCurrentIndex(0);
       setShowUnlockBanner(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-drafting-grid">
+    <div className="min-h-screen bg-studio-grid">
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
@@ -195,7 +187,7 @@ export default function PrepWorkspace({ stack, datasets }) {
           <div>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--text-secondary)] transition hover:text-[#FF4D1A]"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--text-secondary)] transition hover:text-[var(--accent)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               ALL TECH STACKS
@@ -257,7 +249,7 @@ export default function PrepWorkspace({ stack, datasets }) {
                   }}
                   className={`relative flex items-center justify-center gap-2 rounded-lg px-4 py-2 font-mono text-xs font-bold transition cursor-pointer ${
                     isActive
-                      ? "text-white"
+                      ? "text-[var(--accent-ink)]"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -265,7 +257,7 @@ export default function PrepWorkspace({ stack, datasets }) {
                     <motion.span
                       layoutId="prep-tier-pill"
                       transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                      className="absolute inset-0 rounded-lg bg-[#FF4D1A]"
+                      className="absolute inset-0 rounded-lg bg-[var(--accent)]"
                     />
                   )}
                   <span className="relative z-10">{tier.label.toUpperCase()}</span>
@@ -287,7 +279,7 @@ export default function PrepWorkspace({ stack, datasets }) {
               }}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 font-mono text-xs font-semibold transition cursor-pointer ${
                 autoReveal
-                  ? "border-[#FF4D1A] bg-[var(--accent-soft)] text-[#FF4D1A]"
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]"
               }`}
             >
@@ -323,7 +315,7 @@ export default function PrepWorkspace({ stack, datasets }) {
                 className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--text-secondary)]"
                 title="Complete all preparation questions in this tier to unlock the 100-question MCQ quiz"
               >
-                <Lock className="h-3.5 w-3.5 text-[#FF4D1A]" />
+                <Lock className="h-3.5 w-3.5 text-[var(--accent)]" />
                 QUIZ LOCKED ({completedCount}/{totalCount})
               </div>
             )}
@@ -381,7 +373,7 @@ export default function PrepWorkspace({ stack, datasets }) {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-md bg-[#FF4D1A]/15 px-2.5 py-1 font-mono text-xs font-bold text-[#FF4D1A]">
+                      <span className="rounded-md bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--accent)]">
                         Q{String(currentQuestion.number).padStart(3, "0")} /{" "}
                         {totalCount}
                       </span>
@@ -429,7 +421,7 @@ export default function PrepWorkspace({ stack, datasets }) {
                       <button
                         type="button"
                         onClick={() => setAnswerRevealed(true)}
-                        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#FF4D1A] px-5 py-2.5 font-mono text-xs font-bold text-white transition hover:brightness-110 cursor-pointer"
+                        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 font-mono text-xs font-bold text-[var(--accent-ink)] transition hover:brightness-110 cursor-pointer"
                       >
                         <Sparkles className="h-4 w-4" />
                         REVEAL ANSWER &amp; CODE
@@ -444,7 +436,7 @@ export default function PrepWorkspace({ stack, datasets }) {
                     >
                       <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
                         <div className="mb-2 flex items-center justify-between">
-                          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#FF4D1A]">
+                          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
                             INTERVIEW ANSWER
                           </span>
                           {!autoReveal && (
@@ -528,7 +520,7 @@ export default function PrepWorkspace({ stack, datasets }) {
                         whileTap={{ scale: 0.97 }}
                         type="button"
                         onClick={() => handleToggleMastered(true)}
-                        className="inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-5 py-2.5 font-mono text-xs font-bold text-[var(--bg-primary)] transition hover:bg-[#FF4D1A] hover:text-white cursor-pointer"
+                        className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 font-mono text-xs font-bold text-[var(--accent-ink)] transition hover:brightness-110 cursor-pointer"
                       >
                         <span>
                           {currentIndex >= questions.length - 1
@@ -572,7 +564,7 @@ export default function PrepWorkspace({ stack, datasets }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter by topic or keyword..."
-                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-2 pl-9 pr-3 text-xs outline-none transition focus:border-[#FF4D1A]"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-2 pl-9 pr-3 text-xs outline-none transition focus:border-[var(--accent)]"
                 />
               </div>
 
@@ -589,7 +581,7 @@ export default function PrepWorkspace({ stack, datasets }) {
                     onClick={() => setFilterMode(f.id)}
                     className={`rounded-md py-1.5 transition cursor-pointer ${
                       filterMode === f.id
-                        ? "bg-[#FF4D1A] text-white"
+                        ? "bg-[var(--accent)] text-[var(--accent-ink)]"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
@@ -612,7 +604,7 @@ export default function PrepWorkspace({ stack, datasets }) {
                       title={`${item.topic}: ${item.question}`}
                       className={`relative flex h-9 items-center justify-center rounded-lg font-mono text-xs font-bold transition cursor-pointer ${
                         isCurrent
-                          ? "bg-[#FF4D1A] text-white ring-2 ring-[#FF4D1A]/40"
+                          ? "bg-[var(--accent)] text-[var(--accent-ink)] ring-2 ring-[var(--accent)]/40"
                           : isDone
                           ? "border border-emerald-500/35 bg-emerald-500/15 text-emerald-400"
                           : "border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:border-zinc-500"
@@ -630,11 +622,11 @@ export default function PrepWorkspace({ stack, datasets }) {
               <div className="mt-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4">
                 <div className="flex items-center justify-between font-mono text-xs font-bold">
                   <span>QUIZ UNLOCK</span>
-                  <span className="text-[#FF4D1A]">{percent}%</span>
+                  <span className="text-[var(--accent)]">{percent}%</span>
                 </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-500/20">
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
                   <div
-                    className="h-full rounded-full bg-[#FF4D1A] transition-all duration-500"
+                    className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
                     style={{ width: `${percent}%` }}
                   />
                 </div>
